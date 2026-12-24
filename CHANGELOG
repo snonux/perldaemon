@@ -1,3 +1,7 @@
+Thu Dec 24 19:43:03 EET 2026
+* Released PerlDaemon v1.4.1
+* The daemon now refreshes its configured heartbeat file and waits between polls on the default two-second schedule.
+
 Thu Apr 29 22:32:30 CET 2022
 * Released PerlDaemon v1.4
 * Cleanup the interval confusion.
