@@ -147,8 +147,22 @@ sub prestartup ($) {
   checkpid $conf;
 }
 
+# Heartbeat for monitoring: touch the alive file every interval. As this happens
+# after the modules ran, the file also goes stale when one of them hangs.
 sub alive ($) {
   my $conf = shift;
+  my $logger = $conf->{logger};
+  my $alivefile = $conf->{'daemon.alivefile'};
+
+  # Append mode creates a missing file and, unlike trunc, keeps existing content.
+  # Failures are only logged, as the modules can do their work without heartbeat.
+  open my $fh, '>>', $alivefile
+    or return $logger->warn("Can't write alive file $alivefile: $!");
+  close $fh;
+
+  # Opening an existing file doesn't change its mtime, so set it explicitly.
+  utime undef, undef, $alivefile
+    or $logger->warn("Can't touch alive file $alivefile: $!");
 }
 
 sub daemonloop ($) {
