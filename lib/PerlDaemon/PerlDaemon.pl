@@ -183,7 +183,16 @@ sub daemonloop ($) {
       alive $conf;
     }
 
-    sleep $interval / 10;
+    # Check ten times per interval whether a run is due, to notice clock changes
+    # early. But don't wait past the next run, as the run time of the modules would
+    # delay it by up to a tenth of the interval otherwise.
+    my $wait = $interval - tv_interval($lastrun);
+    $wait = $interval / 10 if $wait > $interval / 10;
+
+    # Don't use sleep for this. The builtin one truncates fractions, so intervals
+    # below 10 seconds would poll continuously. The one of Time::HiRes sleeps whole
+    # seconds and the fraction separately, which can delay SIGTERM by up to a second.
+    select undef, undef, undef, $wait if $wait > 0;
   }
 }
 
